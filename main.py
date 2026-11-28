@@ -114,6 +114,9 @@ for batch_index in range(num_batches):
         f"eval {average_evaluation_reward:.2f}"
     )
 
+    if average_evaluation_reward == 500:
+        break
+
     # Update only after both reward measurements use the same parameters.
     optimizer.zero_grad()
     batch_loss.backward()
@@ -121,3 +124,25 @@ for batch_index in range(num_batches):
 
 env.close()
 eval_env.close()
+
+#show results
+render_env = gym.make("CartPole-v1", render_mode="human")
+render_env.unwrapped.metadata = {
+      **render_env.unwrapped.metadata,
+      "render_fps": 30,
+}
+observation, info = render_env.reset()
+terminated = False
+truncated = False
+
+while not terminated and not truncated:
+      observation_tensor = torch.tensor(
+            observation, dtype=torch.float32, device=DEVICE
+      )
+
+      with torch.no_grad():
+            action = int(torch.argmax(model(observation_tensor)).item())
+
+      observation, reward, terminated, truncated, info = render_env.step(action)
+
+render_env.close()

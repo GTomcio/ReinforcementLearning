@@ -7,7 +7,6 @@ from matplotlib.ticker import MaxNLocator
 #global enviroment setup
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 ENV_ID = "CartPole-v1"
-
 train_env = gym.make(ENV_ID)
 eval_env = gym.make(ENV_ID)
 
@@ -28,7 +27,6 @@ class decision(nn.Module):
             return self.network(observation)
 
 model = decision().to(DEVICE)
-
 optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
 
 #auto-break conditions
